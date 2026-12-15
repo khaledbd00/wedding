@@ -1,2 +1,2 @@
-# wedding
-Wedding Invitation
+# site
+Wedding invitation
