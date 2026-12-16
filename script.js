@@ -4,8 +4,7 @@ const wedding={
   bride:'সুমাইয়া বিনতে ওয়াহিদ',
   date:'2027-01-08T12:00:00+06:00',   // YYYY-MM-DDTHH:mm:ss+06:00 (বছর ঠিক করে নিন)
   dateLabel:'৮ জানুয়ারি ২০২৭',
-  banglaDate:'',                       // চাইলে বাংলা তারিখ লিখুন
-  whatsapp:'+8801641178789'                          // 8801XXXXXXXXX
+  banglaDate:''
 };
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,7 +29,9 @@ $('#openInvite').addEventListener('click',()=>{
   if(!reduce)for(let i=0;i<16;i++){const h=document.createElement('i');h.className='burst';h.textContent='♥';
     h.style.left=(35+Math.random()*30)+'vw';h.style.setProperty('--dx',(Math.random()*160-80)+'px');h.style.animationDelay=(Math.random()*.8)+'s';
     document.body.appendChild(h);setTimeout(()=>h.remove(),3200);}
-  setTimeout(()=>$('#heroPoster').scrollIntoView({behavior:reduce?'auto':'smooth'}),reduce?0:2300);
+  const go=()=>$('#heroPoster').scrollIntoView({behavior:reduce?'auto':'smooth'});
+  const hint=$('.seal-hint');hint.textContent='নিমন্ত্রণ পড়া হলে নিচে নামুন ↓';hint.classList.add('go');hint.onclick=go;
+  setTimeout(()=>{if(scrollY<80)go();},reduce?0:7000);
 });
 $('#soundToggle').addEventListener('click',e=>{e.currentTarget.textContent=e.currentTarget.textContent==='♫'?'♪':'♫';});
 
@@ -54,17 +55,40 @@ const lines=$$('.ecg-divider svg,.wave-divider svg').map(svg=>{
 });
 function frame(){
   const vh=innerHeight;
-  lines.forEach(l=>{const b=l.svg.getBoundingClientRect();if(b.bottom<0||b.top>vh)return;
-    const p=clamp((vh-b.top)/(vh*.8));l.path.style.strokeDashoffset=reduce?0:l.len*(1-p);
+  lines.forEach(l=>{const b=l.svg.getBoundingClientRect();if(b.bottom<0||b.top>vh*1.1)return;
+    const p=clamp((vh*1.05-b.top)/(vh*.4));l.path.style.strokeDashoffset=reduce?0:l.len*(1-p);
     const pt=l.path.getPointAtLength(l.len*p);l.t.setAttribute('x',pt.x);l.t.setAttribute('y',pt.y-6);l.t.style.opacity=p>0&&p<1?1:0;});
 }
 let tk=false;const req=()=>{if(!tk){tk=true;requestAnimationFrame(()=>{tk=false;frame();});}};
 addEventListener('scroll',req,{passive:true});addEventListener('resize',req);frame();
 
-/* RSVP: the letter drops into the mailbox, then opens WhatsApp */
-const pb=$('#postbox');pb.querySelector('.mail-letter').addEventListener('animationend',()=>pb.classList.remove('posting'));
-$('#rsvpForm').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.currentTarget);
- const msg=`বিয়ের দাওয়াতের উত্তর\nনাম: ${d.get('name')}\nঅতিথি: ${d.get('guests')}\nউত্তর: ${d.get('reply')}\nবার্তা: ${d.get('wish')||'—'}`;
- pb.classList.remove('posting');void pb.offsetWidth;pb.classList.add('posting');
- if(wedding.whatsapp){window.open(`https://wa.me/${wedding.whatsapp}?text=${encodeURIComponent(msg)}`,'_blank','noopener');$('#formNote').textContent='চিঠি ডাকবাক্সে পড়েছে! WhatsApp-এ পাঠিয়ে দিন।';}
- else{$('#formNote').textContent='WhatsApp নম্বর script.js ফাইলে যোগ করুন।';if(navigator.clipboard)navigator.clipboard.writeText(msg).catch(()=>{});}});
+/* RSVP via Web3Forms: the letter drops into the mailbox once it is sent */
+const GUEST_API='https://script.google.com/macros/s/AKfycbx2Zu9vRj8D2FXl3GFiLsbE900hR7A6YY5bBQxKPNlmPQxpJ7jI44g2uMsBNAV0R-QU0w/exec';   // Google Apps Script web-app URL (Code.gs দেখুন) — খালি থাকলে অতিথি তালিকা বন্ধ থাকবে
+if(!GUEST_API)$('#showNameRow').style.display='none';
+async function showGuests(rec){
+  try{
+    await fetch(GUEST_API,{method:'POST',mode:'no-cors',body:JSON.stringify(rec)});
+    const list=await (await fetch(GUEST_API)).json();
+    if(!Array.isArray(list)||!list.length)return;
+    const box=$('#guestList'),ul=box.querySelector('ul');ul.textContent='';
+    list.slice(0,5).forEach(g=>{const li=document.createElement('li');li.textContent='✓ '+g.name+(g.events?' — '+g.events:'');ul.appendChild(li);});
+    box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(err){}
+}
+const WEB3_KEY='507b3808-dcda-411b-80af-48a1e1a04550';
+const pb=$('#postbox'),note=t=>$('#formNote').textContent=t;
+pb.querySelector('.mail-letter').addEventListener('animationend',()=>pb.classList.remove('posting'));
+$('#rsvpForm').addEventListener('submit',async e=>{e.preventDefault();
+ const f=e.currentTarget,d=new FormData(f),evs=d.getAll('events'),btn=f.querySelector('.submit-btn');
+ if(d.get('reply').startsWith('জি')&&!evs.length){note('কোন কোন অনুষ্ঠানে আসবেন, অন্তত একটি বেছে নিন।');return;}
+ btn.disabled=true;note('পাঠানো হচ্ছে...');
+ try{
+  const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+   body:JSON.stringify({access_key:WEB3_KEY,subject:`বিয়ের দাওয়াতের উত্তর — ${d.get('name')}`,from_name:'বিয়ের নিমন্ত্রণ',
+    'নাম':d.get('name'),'কতজন':d.get('guests'),'উত্তর':d.get('reply'),'অনুষ্ঠান':evs.join(', ')||'—','বার্তা':d.get('wish')||'—',botcheck:d.get('botcheck')?'on':''})});
+  const j=await r.json();if(!j.success)throw new Error(j.message);
+  pb.classList.remove('posting');void pb.offsetWidth;pb.classList.add('posting');
+  note('চিঠি ডাকবাক্সে পড়েছে! আপনার উত্তর আমাদের কাছে পৌঁছে গেছে। জাযাকাল্লাহ।');if(GUEST_API)showGuests({name:d.get('name'),events:evs.join(', '),reply:d.get('reply'),show:!!d.get('showname')});
+  f.reset();
+ }catch(err){note('দুঃখিত, পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।');}
+ btn.disabled=false;});

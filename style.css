@@ -42,3 +42,25 @@
 .rsvp form{position:relative}
 .stamp{position:absolute;top:-20px;right:18px;width:64px;height:78px;background:#b3222f;color:#fff1dc;display:grid;place-content:center;text-align:center;font:700 11px/1.3 'Noto Serif Bengali',serif;transform:rotate(4deg);outline:5px dotted #fff5e7;outline-offset:-2px;box-shadow:0 2px 6px #0003}
 .stamp:before{content:"";position:absolute;inset:6px;border:1px solid #f1cf6b}.stamp b{font-size:22px;color:#f1cf6b}
+
+/* ===== v4: bengali bismillah, upward-only envelope, elegant card ===== */
+.bismillah-bn{font:600 16px 'Noto Serif Bengali',serif;color:var(--wine)}
+.cover .env{margin-top:clamp(200px,27svh,250px)}
+.env.opened .f-l,.env.opened .f-r,.env.opened .f-b{transform:none}
+.env.opened .f-t{transform:rotateX(180deg);transition:transform .9s .3s ease,z-index 0s .75s;z-index:0}
+.env-letter{top:6%;bottom:6%;gap:4px;padding:12px 10px;background:linear-gradient(#fffdf6,#fbf1de);border:1px solid #c9a24d;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #d8b95d,inset 0 0 0 9px #fffaf0,inset 0 0 0 10px #d8b95d77,0 6px 16px #55231d33;transition:transform 1s .9s cubic-bezier(.2,.8,.25,1)}
+.env.opened .env-letter{transform:translateY(-102%);z-index:2}
+.env-letter .envelope-title{margin:0;font:800 21px 'Noto Serif Bengali',serif;color:#71233a}
+.env-letter .envelope-names{margin:0;font:700 16px/1.45 'Noto Serif Bengali',serif;color:#3c241e}.env-letter .envelope-names i{color:#b18b48;font-style:normal;margin:0 3px}
+.card-bism{font:11px 'Noto Serif Bengali',serif;color:#a98743}.card-orn{font-size:13px;color:#b18b48;letter-spacing:4px}
+.card-line{font:12px 'Noto Serif Bengali',serif;color:#66554a}.card-date{font:600 13px 'Noto Serif Bengali',serif;color:#8d4a3d}
+.seal-hint.go{cursor:pointer;color:#71233a;font-weight:600}
+/* events */
+.venue-pair>div{margin:16px 0}.venue-pair b{display:block;font:700 17px 'Noto Serif Bengali',serif;color:#753047}.venue-pair .event-venue{margin:4px 0 10px}
+.event-dua{font:17px/1.9 'Noto Serif Bengali',serif;color:#753047;margin:14px auto 0;max-width:420px}
+.rsvp .choice input[type=checkbox]{width:18px;height:18px;padding:0;border:0;accent-color:var(--wine)}
+
+/* guest list after sending */
+.guest-list{max-width:500px;margin:22px auto 0;padding:18px 20px;background:#fff5e7;border:1px dashed #7b3b43;border-radius:14px;text-align:left}
+.guest-list h3{font:800 20px 'Noto Serif Bengali',serif;color:#753047;margin:0 0 8px}
+.guest-list ul{margin:0;padding:0}.guest-list li{list-style:none;padding:7px 0;border-bottom:1px dotted #cdb08f;font:16px 'Noto Serif Bengali',serif}.guest-list li:last-child{border:0}
